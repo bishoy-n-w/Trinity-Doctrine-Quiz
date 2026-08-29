@@ -133,81 +133,395 @@
             border-color: #dc3545;
         }
 
-        .controls {
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار تفاعلي عن عقيدة الثالوث (20 سؤال)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap');
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #f0f2f5 0%, #e0e5ec 100%);
+            color: #333;
             display: flex;
             justify-content: center;
             align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .quiz-header {
+            background-color: #003366;
+            color: #ffffff;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .quiz-header h1 {
+            margin: 0;
+            font-size: 1.8em;
+        }
+
+        .quiz-header p {
+            margin: 5px 0 0 0;
+            opacity: 0.8;
+        }
+
+        #fullscreen-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 5px;
+            transition: transform 0.2s;
+        }
+
+        #fullscreen-btn:hover {
+            transform: scale(1.1);
+        }
+
+        #fullscreen-btn svg {
+            width: 24px;
+            height: 24px;
+            fill: currentColor;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            background-color: #e7eaf6;
+            padding: 10px 20px;
+            font-weight: 700;
+            font-size: 1.1em;
+            color: #003366;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: #d1d5ec;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #28a745;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .quiz-body {
+            padding: 30px;
+        }
+
+        #question-text {
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            background-color: #f8f9fa;
+            border: 2px solid #a2a8d3;
+            border-radius: 8px;
+            padding: 15px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            text-align: right;
+            width: 100%;
+            font-family: inherit;
+        }
+
+        .btn:hover:not([disabled]) {
+            background-color: #e7eaf6;
+            border-color: #38598b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        
+        @keyframes correct-glow {
+            0% { box-shadow: 0 0 0px rgba(40, 167, 69, 0.2); }
+            50% { box-shadow: 0 0 15px 3px rgba(40, 167, 69, 0.6); }
+            100% { box-shadow: 0 0 0px rgba(40, 167, 69, 0.2); }
+        }
+
+        @keyframes wrong-shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .btn.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+            animation: correct-glow 0.7s ease-in-out;
+        }
+
+        .btn.wrong {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+            animation: wrong-shake 0.4s ease-in-out;
+        }
+
+        .btn[disabled] {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+
+        .rationale {
+            font-size: 0.95em;
+            margin-top: 10px;
+            padding: 10px 15px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 6px;
+            border-right: 4px solid;
+            display: none;
+        }
+
+        .rationale .verse {
+            font-weight: 700;
+            color: #003366;
+            display: block;
+            margin-top: 8px;
+        }
+
+        .btn.correct .rationale { border-color: #28a745; }
+        .btn.wrong .rationale { border-color: #dc3545; }
+
+        .controls {
+            display: flex;
+            justify-content: center;
             margin-top: 30px;
         }
 
-        #next-btn {
+        #next-btn, #restart-btn {
             background-color: #114b5f;
             color: white;
             border: none;
             border-radius: 8px;
-            padding: 12px 30px;
+            padding: 12px 35px;
             font-size: 1.2em;
             font-weight: 700;
             cursor: pointer;
-            transition: background-color 0.2s;
-        }
-        
-        #next-btn.hide {
-            display: none;
+            transition: background-color 0.2s, transform 0.2s;
+            font-family: inherit;
         }
 
-        #next-btn:hover {
+        #next-btn:hover, #restart-btn:hover {
             background-color: #0c3a4a;
+            transform: translateY(-2px);
         }
+        
+        .hide { display: none !important; }
         
         #results-container {
             text-align: center;
-            padding: 40px;
+            padding: 40px 20px;
         }
         
-        #results-container h2 {
-            font-size: 2em;
+        #score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: #e7eaf6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            border: 8px solid #003366;
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #003366;
         }
 
-        #score-text {
+        #feedback-text {
             font-size: 1.5em;
-            margin: 20px 0;
-        }
-        
-        #restart-btn {
-            background-color: #003366;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 12px 30px;
-            font-size: 1.2em;
             font-weight: 700;
-            cursor: pointer;
+            margin-bottom: 30px;
+            color: #333;
+        }
+
+        /* Mobile Landscape Optimization */
+        @media (max-height: 600px) and (orientation: landscape) {
+            body {
+                align-items: flex-start;
+                padding: 10px;
+            }
+            .quiz-header { padding: 15px; }
+            .quiz-body { padding: 15px; }
+            .rationale { margin-top: 5px; padding: 8px; }
         }
     </style>
 </head>
 <body>
 
-    <div class="quiz-container">
+    <div class="quiz-container" id="quiz-node">
         <div class="quiz-header">
+            <button id="fullscreen-btn" title="ملء الشاشة">
+                <svg viewBox="0 0 24 24">
+                    <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+                </svg>
+            </button>
             <h1>اختبار في عقيدة الثالوث القدوس</h1>
             <p>حسب الإيمان القبطي الأرثوذكسي</p>
         </div>
-        <div class="quiz-body">
-            <div id="question-container">
-                <div id="question-text">نص السؤال هنا</div>
-                <div id="answer-buttons" class="btn-grid">
-                    </div>
+        
+        <div id="quiz-content">
+            <div class="status-bar">
+                <span id="question-count">سؤال 1 / 20</span>
+                <span id="live-score">النتيجة: 0</span>
             </div>
-            <div id="results-container" class="hide">
-                <p id="score-text">نتيجتك هي 0 من 0</p>
-                <button id="restart-btn">إعادة الاختبار</button>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress"></div>
             </div>
-            <div class="controls">
-                <button id="next-btn" class="hide">السؤال التالي</button>
+
+            <div class="quiz-body">
+                <div id="question-container">
+                    <div id="question-text"></div>
+                    <div id="answer-buttons" class="btn-grid"></div>
+                </div>
+                <div class="controls">
+                    <button id="next-btn" class="hide">السؤال التالي</button>
+                </div>
             </div>
         </div>
+
+        <div id="results-container" class="hide quiz-body">
+            <div id="score-circle">0%</div>
+            <div id="feedback-text"></div>
+            <button id="restart-btn">إعادة الاختبار</button>
+        </div>
     </div>
+
+    <script>
+        // --- PASTE YOUR EXACT ORIGINAL "const questions = [...]" ARRAY HERE ---
+        const questions = [ /* Your 20 questions go here */ ];
+
+        const questionContainer = document.getElementById('question-container');
+        const questionElement = document.getElementById('question-text');
+        const answerButtonsElement = document.getElementById('answer-buttons');
+        const nextButton = document.getElementById('next-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const quizContent = document.getElementById('quiz-content');
+        const restartButton = document.getElementById('restart-btn');
+        
+        const questionCountText = document.getElementById('question-count');
+        const liveScoreText = document.getElementById('live-score');
+        const progressFill = document.getElementById('progress');
+        const fullscreenBtn = document.getElementById('fullscreen-btn');
+        const quizNode = document.getElementById('quiz-node');
+        
+        let shuffledQuestions, currentQuestionIndex;
+        let score = 0;
+
+        fullscreenBtn.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                quizNode.requestFullscreen().catch(err => {
+                    console.log(`Error attempting to enable fullscreen: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        });
+
+        function startQuiz() {
+            score = 0;
+            quizContent.classList.remove('hide');
+            resultsContainer.classList.add('hide');
+            nextButton.classList.add('hide');
+            shuffledQuestions = questions.sort(() => Math.random() - 0.5);
+            currentQuestionIndex = 0;
+            updateStatusBar();
+            setNextQuestion();
+        }
+
+        function updateStatusBar() {
+            questionCountText.innerText = `سؤال ${currentQuestionIndex + 1} / ${questions.length}`;
+            liveScoreText.innerText = `النتيجة: ${score}`;
+            const progressPercent = (currentQuestionIndex / questions.length) * 100;
+            progressFill.style.width = `${progressPercent}%`;
+        }
+
+        function setNextQuestion() {
+            resetState();
+            showQuestion(shuffledQuestions[currentQuestionIndex]);
+        }
+
+        function showQuestion(question) {
+            questionElement.innerText = question.question;
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.classList.add('btn');
+
+                const answerText = document.createElement('span');
+                answerText.innerText = answer.text;
+                button.appendChild(answerText);
+                
+                const rationaleDiv = document.createElement('div');
+                rationaleDiv.classList.add('rationale');
+                rationaleDiv.innerHTML = `${answer.rationale} <span class="verse">${answer.verse}</span>`;
+                button.appendChild(rationaleDiv);
+
+                button.dataset.index = index;
+                button.addEventListener('click', selectAnswer);
+                answerButtonsElement.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextButton.classList.add('hide');
+            while (answerButtonsElement.firstChild) {
+                answerButtonsElement.removeChild(answerButtonsElement.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            const selectedButton = e.currentTarget;
+            const selectedIndex = parseInt(selectedButton.dataset.index);
+            const currentQuestion = shuffledQuestions[currentQuestionIndex];
+            const isCorrect = currentQuestion.answers[selectedIndex].correct;
+
+            if (isCorrect) score++;
+
+            Array.from(answerButtonsElement.children).forEach((button, index) => {
+                const correctForThisButton = currentQuestion.answers[index].correct;
+                setStatusClass(button, correctForThisButton);
+                button.disabled = true;
+                button.querySelector('.rationale').style.display = 'block';
+            });
+            
+            liveScoreText.innerText = `النتيجة: ${score}`;
+
+            if (shuffledQuestions.length <= currentQuestionIndex + 1) {
+                nextButton.innerText = "عرض النتيجة النهائية";
+            }
 
     <script>
         const questions = [
@@ -679,89 +993,10 @@
             }
         ];
 
-        const questionContainer = document.getElementById('question-container');
-        const questionElement = document.getElementById('question-text');
-        const answerButtonsElement = document.getElementById('answer-buttons');
-        const nextButton = document.getElementById('next-btn');
-        const resultsContainer = document.getElementById('results-container');
-        const scoreText = document.getElementById('score-text');
-        const restartButton = document.getElementById('restart-btn');
-        
-        let shuffledQuestions, currentQuestionIndex;
-        let score = 0;
-
-        function startQuiz() {
-            score = 0;
-            questionContainer.classList.remove('hide');
-            resultsContainer.classList.add('hide');
-            nextButton.classList.add('hide');
-            shuffledQuestions = questions.sort(() => Math.random() - 0.5);
-            currentQuestionIndex = 0;
-            setNextQuestion();
-        }
-
-        function setNextQuestion() {
-            resetState();
-            showQuestion(shuffledQuestions[currentQuestionIndex]);
-        }
-
-        function showQuestion(question) {
-            questionElement.innerText = question.question;
-            question.answers.forEach((answer, index) => {
-                const button = document.createElement('button');
-                button.classList.add('btn');
-
-                const answerText = document.createElement('span');
-                answerText.innerText = answer.text;
-                button.appendChild(answerText);
-                
-                const rationaleDiv = document.createElement('div');
-                rationaleDiv.classList.add('rationale');
-                rationaleDiv.innerHTML = `${answer.rationale} <span class="verse">${answer.verse}</span>`;
-                button.appendChild(rationaleDiv);
-
-                button.dataset.index = index;
-
-                button.addEventListener('click', selectAnswer);
-                answerButtonsElement.appendChild(button);
-            });
-        }
-
-        function resetState() {
-            nextButton.classList.add('hide');
-            while (answerButtonsElement.firstChild) {
-                answerButtonsElement.removeChild(answerButtonsElement.firstChild);
-            }
-        }
-
-        function selectAnswer(e) {
-            const selectedButton = e.currentTarget;
-            const selectedIndex = parseInt(selectedButton.dataset.index);
-            const currentQuestion = shuffledQuestions[currentQuestionIndex];
-            const isCorrect = currentQuestion.answers[selectedIndex].correct;
-
-            if (isCorrect) {
-                score++;
-            }
-
-            Array.from(answerButtonsElement.children).forEach((button, index) => {
-                const correctForThisButton = currentQuestion.answers[index].correct;
-                setStatusClass(button, correctForThisButton);
-                button.disabled = true;
-                button.querySelector('.rationale').style.display = 'block';
-            });
-            
-            if (shuffledQuestions.length <= currentQuestionIndex + 1) {
-                nextButton.classList.add('hide');
-                showResults(true); // Pass true to indicate it's the final result
-            } else {
-                nextButton.classList.remove('hide');
-                showResults(false); // Pass false for intermediate score update
-            }
+            nextButton.classList.remove('hide');
         }
 
         function setStatusClass(element, correct) {
-            clearStatusClass(element);
             if (correct) {
                 element.classList.add('correct');
             } else {
@@ -769,36 +1004,42 @@
             }
         }
 
-        function clearStatusClass(element) {
-            element.classList.remove('correct');
-            element.classList.remove('wrong');
-        }
-        
-        function showResults(isFinal) {
-            // This function now only shows the final result screen, not intermediate ones.
-            // The score is calculated, but the final screen is shown only at the end.
-            if(isFinal) {
-                questionContainer.classList.add('hide');
-                resultsContainer.classList.remove('hide');
-				scoreText.innerText = `نتيجتك النهائية هي ${score} من ${questions.length}`;
-            } else {
-                                scoreText.innerText = `نتيجتك  هي ${score} من ${questions.length}`;
-                            }
+        function showResults() {
+            quizContent.classList.add('hide');
+            resultsContainer.classList.remove('hide');
+            
+            const percentage = Math.round((score / questions.length) * 100);
+            document.getElementById('score-circle').innerText = `${percentage}%`;
+            
+            let feedback = "";
+            let color = "";
+            if (percentage >= 90) { feedback = "ممتاز! معرفة لاهوتية قوية."; color = "#28a745"; }
+            else if (percentage >= 70) { feedback = "جيد جداً! فهم رائع للعقيدة."; color = "#114b5f"; }
+            else if (percentage >= 50) { feedback = "جيد، ولكن يحتاج للمزيد من المراجعة."; color = "#ffc107"; }
+            else { feedback = "حاول مرة أخرى لتثبيت المعلومات."; color = "#dc3545"; }
+            
+            const feedbackEl = document.getElementById('feedback-text');
+            feedbackEl.innerText = feedback;
+            feedbackEl.style.color = color;
+            document.getElementById('score-circle').style.borderColor = color;
+            document.getElementById('score-circle').style.color = color;
         }
 
         nextButton.addEventListener('click', () => {
             currentQuestionIndex++;
-            setNextQuestion();
-            // Hide the result container when moving to the next question
-            if (!resultsContainer.classList.contains('hide')) {
-                resultsContainer.classList.add('hide');
-                questionContainer.classList.remove('hide');
+            if (currentQuestionIndex < shuffledQuestions.length) {
+                updateStatusBar();
+                setNextQuestion();
+            } else {
+                showResults();
             }
         });
         
-        restartButton.addEventListener('click', startQuiz);
+        restartButton.addEventListener('click', () => {
+            nextButton.innerText = "السؤال التالي";
+            startQuiz();
+        });
 
-        // Start the quiz on page load
         startQuiz();
     </script>
 </body>
